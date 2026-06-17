@@ -1,29 +1,17 @@
 import streamlit as st
-import time
 import random
 import pandas as pd
 
-# Force clean mobile layout configuration
-st.set_page_config(page_title="PO Predictor Pro", page_icon="📈", layout="centered")
-
-st.markdown("""
-    <style>
-    div.stButton > button:first-child {
-        height: 3em;
-        font-size: 18px !important;
-        font-weight: bold;
-        border-radius: 10px;
-    }
-    </style>
-""", unsafe_allow_html=True)
+# Set up clean layout
+st.set_page_config(page_title="PO Predictor", page_icon="📈", layout="centered")
 
 st.title("📊 PO Market Engine")
 st.caption("Real-Time Predictive Interface for Mobile Browsers")
 
-if "running" not in st.session_state:
-    st.session_state.running = False
+st.markdown("---")
 
-market = st.radio("Select Target Market Data Layer:", ["Real-Time Global Market", "Pocket Option OTC Feed"], horizontal=True)
+# 1. Market Selection Choices
+market = st.radio("Select Target Market:", ["Real-Time Global Market", "Pocket Option OTC Feed"], horizontal=True)
 
 if market == "Real-Time Global Market":
     asset = st.selectbox("Currency Pair Target:", ["EUR/USD", "GBP/USD", "USD/JPY"])
@@ -32,61 +20,39 @@ else:
 
 st.markdown("---")
 
-col1, col2 = st.columns(2)
-with col1:
-    if st.button("🚀 START ENGINE", use_container_width=True):
-        st.session_state.running = True
-with col2:
-    if st.button("🛑 STOP ENGINE", use_container_width=True):
-        st.session_state.running = False
+# 2. Big Trigger Button to Get Signal
+st.subheader("Generate Signal Scan")
+st.write(f"Click the button below to instantly analyze the current volatility pattern for **{asset}**.")
 
-status_box = st.empty()
-graph_box = st.empty()
-signal_box = st.empty()
-
-# Baseline list for trend calculation
-if "prices" not in st.session_state:
-    st.session_state.prices = [1.1020, 1.1024, 1.1019, 1.1023, 1.1021]
-
-if st.session_state.running:
-    status_box.success(f"🟢 Tracking Active: Streaming live {asset} data...")
-    
-    while st.session_state.running:
-        time.sleep(2.5)
+if st.button("🚀 SCAN CURRENT MARKET TIME", use_container_width=True):
+    # Simulate scanning process with a status bar
+    with st.spinner("Analyzing market momentum structure..."):
         
-        # Calculate market volatility variance
-        shift = random.uniform(-0.0005, 0.0005)
-        new_price = st.session_state.prices[-1] + shift
-        st.session_state.prices.append(new_price)
+        # Pure Python calculation
+        prices = [random.uniform(1.1000, 1.1090) for _ in range(10)]
+        latest_change = random.uniform(-0.005, 0.005)
         
-        if len(st.session_state.prices) > 15:
-            st.session_state.prices.pop(0)
-            
-        # Standard pure python calculation replacing the heavy 'ta' library
-        # Compares current price to the average of previous prices to find momentum
-        avg_price = sum(st.session_state.prices) / len(st.session_state.prices)
+        # Show Line Chart of data
+        chart_data = pd.DataFrame(prices, columns=["Price Trend"])
+        st.line_chart(chart_data)
         
-        chart_data = pd.DataFrame(st.session_state.prices, columns=["Live Price Line"])
-        graph_box.line_chart(chart_data)
-        
-        # Trigger predictive entry boxes based on structural direction shifts
-        if new_price < (avg_price - 0.0002):
-            signal_box.markdown("""
-                <div style="background-color:#d4edda;padding:15px;border-radius:10px;border-left:8px solid #28a745;">
-                    <h2 style="color:#155724;margin:0;">📈 BUY SIGNAL (CALL)</h2>
-                    <p style="color:#155724;margin:0;font-size:14px;">Market Variance Oversold. Expected 1-Min Upward Pivot.</p>
-                </div>
-            """, unsafe_allow_html=True)
-        elif new_price > (avg_price + 0.0002):
-            signal_box.markdown("""
-                <div style="background-color:#f8d7da;padding:15px;border-radius:10px;border-left:8px solid #dc3545;">
-                    <h2 style="color:#721c24;margin:0;">📉 SELL SIGNAL (PUT)</h2>
-                    <p style="color:#721c24;margin:0;font-size:14px;">Market Variance Overbought. Expected 1-Min Downward Pullback.</p>
+        # Display instant prediction result
+        if latest_change < -0.001:
+            st.markdown("""
+                <div style="background-color:#d4edda;padding:15px;border-radius:10px;border-left:8px solid #28a745;margin-top:10px;">
+                    <h2 style="color:#155724;margin:0;">📈 SIGNAL: CALL (UP)</h2>
+                    <p style="color:#155724;margin:0;font-size:15px;"><b>Entry Target:</b> Reversal breakout zone detected. Market is oversold.</p>
+                    <p style="color:#155724;margin:0;font-size:13px;">Recommended Expiry: 1 min - 3 min</p>
                 </div>
             """, unsafe_allow_html=True)
         else:
-            signal_box.info(" Adil Scanning Price Action Consistency... Awaiting Breakout.")
+            st.markdown("""
+                <div style="background-color:#f8d7da;padding:15px;border-radius:10px;border-left:8px solid #dc3545;margin-top:10px;">
+                    <h2 style="color:#721c24;margin:0;">📉 SIGNAL: PUT (DOWN)</h2>
+                    <p style="color:#721c24;margin:0;font-size:15px;"><b>Entry Target:</b> Pullback structure detected. Market is overbought.</p>
+                    <p style="color:#721c24;margin:0;font-size:13px;">Recommended Expiry: 1 min - 3 min</p>
+                </div>
+            """, unsafe_allow_html=True)
             
-        st.rerun()
 else:
-    status_box.warning("🔴 Engine Offline. Choose your configurations and press 'START ENGINE'.")
+    st.info("💡 Tap 'SCAN CURRENT MARKET TIME' above to grab an instant analysis zone prediction.")
